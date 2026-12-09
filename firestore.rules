@@ -1,0 +1,191 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection test document for startup verification
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Reusable security primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'humoyunabduvaliyev265@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStringList(arr, maxLen, maxItemLen) {
+      return arr is list &&
+        arr.size() <= maxLen &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+        'orderIndex', 'title', 'category', 'shortDescription', 'fullDescription',
+        'priceText', 'priceType', 'estimatedTime', 'benefits', 'included',
+        'visualKey', 'isActive', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'orderIndex', 'title', 'category', 'shortDescription', 'fullDescription',
+        'priceText', 'priceType', 'estimatedTime', 'benefits', 'included',
+        'visualKey', 'customImageUrl', 'isActive', 'updatedAt'
+      ]) &&
+      data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 10000 &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+      data.category in ['dasturlash', 'dizayn', 'marketing', 'media', 'avtomatlashtirish'] &&
+      data.shortDescription is string && data.shortDescription.size() >= 5 && data.shortDescription.size() <= 280 &&
+      data.fullDescription is string && data.fullDescription.size() >= 10 && data.fullDescription.size() <= 2000 &&
+      data.priceText is string && data.priceText.size() >= 2 && data.priceText.size() <= 60 &&
+      data.priceType in ['fixed', 'negotiable'] &&
+      data.estimatedTime is string && data.estimatedTime.size() >= 2 && data.estimatedTime.size() <= 60 &&
+      isValidStringList(data.benefits, 10, 200) &&
+      isValidStringList(data.included, 12, 200) &&
+      data.visualKey is string && data.visualKey.size() >= 1 && data.visualKey.size() <= 80 &&
+      (!('customImageUrl' in data) || (data.customImageUrl is string && data.customImageUrl.size() <= 500)) &&
+      data.isActive is bool &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'customerName', 'phone', 'telegramUsername', 'serviceId', 'serviceTitle',
+        'projectDescription', 'budget', 'additionalInfo', 'status', 'telegramSent',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'customerName', 'phone', 'telegramUsername', 'serviceId', 'serviceTitle',
+        'projectDescription', 'budget', 'additionalInfo', 'status', 'telegramSent',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+      data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30 &&
+      data.telegramUsername is string && data.telegramUsername.size() <= 64 &&
+      data.serviceId is string && data.serviceId.size() >= 1 && data.serviceId.size() <= 80 &&
+      data.serviceTitle is string && data.serviceTitle.size() >= 2 && data.serviceTitle.size() <= 140 &&
+      data.projectDescription is string && data.projectDescription.size() >= 5 && data.projectDescription.size() <= 2000 &&
+      data.budget is string && data.budget.size() >= 1 && data.budget.size() <= 80 &&
+      data.additionalInfo is string && data.additionalInfo.size() <= 1000 &&
+      data.status in ['new', 'in_progress', 'completed', 'cancelled'] &&
+      data.telegramSent is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidPortfolio(data) {
+      return data.keys().hasAll([
+        'orderIndex', 'title', 'category', 'shortDescription',
+        'clientOrImpact', 'imageUrl', 'tags', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'orderIndex', 'title', 'category', 'shortDescription',
+        'clientOrImpact', 'imageUrl', 'tags', 'updatedAt'
+      ]) &&
+      data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 1000 &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+      data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+      data.shortDescription is string && data.shortDescription.size() >= 5 && data.shortDescription.size() <= 400 &&
+      data.clientOrImpact is string && data.clientOrImpact.size() >= 2 && data.clientOrImpact.size() <= 120 &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 500 &&
+      isValidStringList(data.tags, 6, 40) &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+        'orderIndex', 'authorName', 'authorRole', 'company',
+        'rating', 'quote', 'outcomeMetric', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'orderIndex', 'authorName', 'authorRole', 'company',
+        'rating', 'quote', 'outcomeMetric', 'updatedAt'
+      ]) &&
+      data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 1000 &&
+      data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+      data.authorRole is string && data.authorRole.size() >= 2 && data.authorRole.size() <= 120 &&
+      data.company is string && data.company.size() >= 2 && data.company.size() <= 120 &&
+      data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+      data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 600 &&
+      data.outcomeMetric is string && data.outcomeMetric.size() >= 2 && data.outcomeMetric.size() <= 100 &&
+      data.updatedAt == request.time;
+    }
+
+    // Admins collection (read-only for self, no self-registration)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Services catalog: public read, admin write
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isAdmin() && isValidService(incoming());
+      allow update: if isValidId(serviceId) && isAdmin() && isValidService(incoming());
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Customer orders: public create (strictly 'new'), PII isolated to admins only
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(orderId) &&
+        isAdmin() &&
+        isValidOrder(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['telegramSent', 'updatedAt'])
+        );
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // Portfolio projects: public read, admin write
+    match /portfolio/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isValidId(projectId) && isAdmin() && isValidPortfolio(incoming());
+      allow update: if isValidId(projectId) && isAdmin() && isValidPortfolio(incoming());
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Customer reviews: public read, admin write
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isValidId(reviewId) && isAdmin() && isValidReview(incoming());
+      allow update: if isValidId(reviewId) && isAdmin() && isValidReview(incoming());
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+  }
+}

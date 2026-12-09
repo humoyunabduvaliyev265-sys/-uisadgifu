@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "Service": {
+      "title": "Service",
+      "description": "An IT service offered in the HUMOYUN SHOP catalog.",
+      "type": "object",
+      "properties": {
+        "orderIndex": {
+          "type": "number",
+          "description": "Display sort order in the catalog."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Uzbek title of the IT service."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["dasturlash", "dizayn", "marketing", "media", "avtomatlashtirish"],
+          "description": "Service category key."
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 280,
+          "description": "Short summary shown on the catalog card."
+        },
+        "fullDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Detailed description shown in the service detail modal."
+        },
+        "priceText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Formatted price string or 'Kelishilgan holda'."
+        },
+        "priceType": {
+          "type": "string",
+          "enum": ["fixed", "negotiable"],
+          "description": "Whether the service has a starting price or is negotiable."
+        },
+        "estimatedTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Estimated completion timeframe."
+        },
+        "benefits": {
+          "type": "array",
+          "description": "Key business benefits for the customer."
+        },
+        "included": {
+          "type": "array",
+          "description": "Deliverables included in this service."
+        },
+        "visualKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Identifier for the dedicated studio visual mockup."
+        },
+        "customImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional custom uploaded or external image path."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the service is visible in the public catalog."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "orderIndex",
+        "title",
+        "category",
+        "shortDescription",
+        "fullDescription",
+        "priceText",
+        "priceType",
+        "estimatedTime",
+        "benefits",
+        "included",
+        "visualKey",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer service order submitted through HUMOYUN SHOP.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "telegramUsername": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "serviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "serviceTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "projectDescription": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "budget": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "additionalInfo": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "completed", "cancelled"]
+        },
+        "telegramSent": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "customerName",
+        "phone",
+        "telegramUsername",
+        "serviceId",
+        "serviceTitle",
+        "projectDescription",
+        "budget",
+        "additionalInfo",
+        "status",
+        "telegramSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Showcase project in the HUMOYUN SHOP portfolio gallery.",
+      "type": "object",
+      "properties": {
+        "orderIndex": { "type": "number" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "shortDescription": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "clientOrImpact": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "tags": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderIndex",
+        "title",
+        "category",
+        "shortDescription",
+        "clientOrImpact",
+        "imageUrl",
+        "tags",
+        "updatedAt"
+      ]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Verified client testimonial displayed on HUMOYUN SHOP.",
+      "type": "object",
+      "properties": {
+        "orderIndex": { "type": "number" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorRole": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "company": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rating": { "type": "number" },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "outcomeMetric": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderIndex",
+        "authorName",
+        "authorRole",
+        "company",
+        "rating",
+        "quote",
+        "outcomeMetric",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Public IT services catalog managed by admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII; create-only for visitors, full access for admins."
+    },
+    "/portfolio/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Portfolio case studies managed by admins."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CustomerReview" },
+      "description": "Customer testimonials managed by admins."
+    }
+  }
+}

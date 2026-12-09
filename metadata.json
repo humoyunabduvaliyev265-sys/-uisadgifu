@@ -1,0 +1,8 @@
+{
+  "name": "HUMOYUN SHOP",
+  "description": "HUMOYUN SHOP — veb-saytlar, internet-do‘konlar, Telegram botlar, mobil ilovalar, dizayn, marketing va biznesni avtomatlashtirish bo‘yicha professional IT xizmatlari platformasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
