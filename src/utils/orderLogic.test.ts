@@ -13,6 +13,10 @@ import {
   getTelegramConfigStatus,
   processTelegramOrderNotification,
 } from './telegramNotify';
+import notifyHandler from '../../api/orders/notify';
+import statusHandler from '../../api/telegram-status';
+import { Readable } from 'node:stream';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ServiceItem } from '../types';
 
 test('normalizeTelegramUsername handles @, bare handle, and t.me links', () => {
@@ -241,4 +245,53 @@ test('processTelegramOrderNotification returns needsConfig when env missing and 
   assert.equal(failRes.payload.needsConfig, false);
   assert.equal(failRes.payload.error, 'Bad Request: chat not found');
 });
+
+test('Vercel serverless handlers /api/telegram-status and /api/orders/notify execute cleanly', async () => {
+  function createMockRes() {
+    let body = '';
+    const headers: Record<string, string> = {};
+    const res = {
+      statusCode: 200,
+      setHeader(k: string, v: string) {
+        headers[k.toLowerCase()] = v;
+        return this;
+      },
+      end(chunk?: string) {
+        if (chunk) body += chunk;
+        return this;
+      },
+    } as unknown as ServerResponse;
+    return {
+      res,
+      readJson: () => JSON.parse(body) as Record<string, unknown>,
+    };
+  }
+
+  const statusMock = createMockRes();
+  statusHandler({ method: 'GET' } as IncomingMessage, statusMock.res);
+  assert.equal(statusMock.res.statusCode, 200);
+  assert.equal(typeof statusMock.readJson().configured, 'boolean');
+
+  const reqWithBody = Object.assign(Readable.from([]), {
+    method: 'POST',
+    body: {
+      orderId: 'ord-vercel-1',
+      customerName: 'Azizbek Rahimov',
+      phone: '+998 90 123 45 67',
+      telegramUsername: '@aziz',
+      serviceId: 'website-development',
+      serviceTitle: 'Veb-sayt yaratish',
+      projectDescription: 'Vercel handler test order description.',
+      budget: 'Kelishilgan holda',
+      additionalInfo: '',
+    },
+  }) as unknown as IncomingMessage & { body?: unknown };
+
+  const notifyMock = createMockRes();
+  await notifyHandler(reqWithBody, notifyMock.res);
+  assert.equal(notifyMock.res.statusCode, 200);
+  assert.equal(notifyMock.readJson().ok, true);
+  assert.equal(notifyMock.readJson().needsConfig, true);
+});
+
 

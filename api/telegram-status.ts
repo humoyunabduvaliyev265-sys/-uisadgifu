@@ -1,5 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getTelegramConfigStatus } from '../src/utils/telegramNotify';
+
+function cleanEnvVar(value: string | undefined): string {
+  if (!value) return '';
+  return value.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+}
 
 export default function handler(req: IncomingMessage, res: ServerResponse) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -10,6 +14,15 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
     return;
   }
 
+  const missing: string[] = [];
+  if (!cleanEnvVar(process.env.BOT_TOKEN)) missing.push('BOT_TOKEN');
+  if (!cleanEnvVar(process.env.CHAT_ID)) missing.push('CHAT_ID');
+
   res.statusCode = 200;
-  res.end(JSON.stringify(getTelegramConfigStatus(process.env)));
+  res.end(
+    JSON.stringify({
+      configured: missing.length === 0,
+      missing,
+    })
+  );
 }
