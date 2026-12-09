@@ -8,6 +8,11 @@ import {
   normalizeTelegramUsername,
   validateOrderInput,
 } from './orderLogic';
+import {
+  cleanEnvVar,
+  getTelegramConfigStatus,
+  processTelegramOrderNotification,
+} from './telegramNotify';
 import type { ServiceItem } from '../types';
 
 test('normalizeTelegramUsername handles @, bare handle, and t.me links', () => {
@@ -165,3 +170,75 @@ test('filterServices filters by active status, category, and search query', () =
   assert.equal(filterServices(sample, 'avtomatlashtirish', '').length, 1);
   assert.equal(filterServices(sample, 'all', 'telegram')[0].id, 's1');
 });
+
+test('cleanEnvVar strips whitespace and wrapping quotes while preserving values', () => {
+  assert.equal(cleanEnvVar('  "123456:ABC"  '), '123456:ABC');
+  assert.equal(cleanEnvVar("'-100998877'"), '-100998877');
+  assert.equal(cleanEnvVar('   '), '');
+  assert.equal(cleanEnvVar(undefined), '');
+});
+
+test('getTelegramConfigStatus reports configured only when both BOT_TOKEN and CHAT_ID exist', () => {
+  assert.deepEqual(getTelegramConfigStatus({}), {
+    configured: false,
+    missing: ['BOT_TOKEN', 'CHAT_ID'],
+  });
+  assert.deepEqual(getTelegramConfigStatus({ BOT_TOKEN: '123:abc', CHAT_ID: '999' }), {
+    configured: true,
+    missing: [],
+  });
+});
+
+test('processTelegramOrderNotification returns needsConfig when env missing and sends when configured', async () => {
+  const validBody = {
+    orderId: 'ord-test-1',
+    customerName: 'Azizbek',
+    phone: '+998 90 123 45 67',
+    telegramUsername: '@aziz_dev',
+    serviceId: 'website-development',
+    serviceTitle: 'Veb-sayt yaratish',
+    projectDescription: 'Biznes uchun zamonaviy sayt kerak.',
+    budget: 'Kelishilgan holda',
+    additionalInfo: '',
+  };
+
+  const missingRes = await processTelegramOrderNotification(validBody, {});
+  assert.equal(missingRes.status, 200);
+  assert.equal(missingRes.payload.needsConfig, true);
+  assert.equal(missingRes.payload.telegramSent, false);
+
+  let calledUrl = '';
+  const okFetch = (async (url: string | URL | Request) => {
+    calledUrl = String(url);
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 42 } }), {
+      status: 200,
+    });
+  }) as typeof fetch;
+
+  const okRes = await processTelegramOrderNotification(
+    validBody,
+    { BOT_TOKEN: '"123:TOKEN"', CHAT_ID: '123456789' },
+    okFetch
+  );
+  assert.equal(okRes.status, 200);
+  assert.equal(okRes.payload.telegramSent, true);
+  assert.equal(okRes.payload.needsConfig, false);
+  assert.equal(calledUrl, 'https://api.telegram.org/bot123:TOKEN/sendMessage');
+
+  const failFetch = (async () =>
+    new Response(
+      JSON.stringify({ ok: false, error_code: 400, description: 'Bad Request: chat not found' }),
+      { status: 400 }
+    )) as typeof fetch;
+
+  const failRes = await processTelegramOrderNotification(
+    validBody,
+    { BOT_TOKEN: '123:TOKEN', CHAT_ID: '000' },
+    failFetch
+  );
+  assert.equal(failRes.status, 502);
+  assert.equal(failRes.payload.telegramSent, false);
+  assert.equal(failRes.payload.needsConfig, false);
+  assert.equal(failRes.payload.error, 'Bad Request: chat not found');
+});
+

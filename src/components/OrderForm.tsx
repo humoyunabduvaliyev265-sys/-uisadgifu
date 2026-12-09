@@ -60,6 +60,7 @@ export function OrderForm({
     orderId: string;
     telegramSent: boolean;
     needsConfig: boolean;
+    telegramError?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -119,6 +120,7 @@ export function OrderForm({
 
       let telegramSent = false;
       let needsConfig = false;
+      let telegramError: string | undefined;
 
       try {
         const res = await fetch('/api/orders/notify', {
@@ -126,21 +128,32 @@ export function OrderForm({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ orderId, ...payload }),
         });
-        if (res.ok) {
-          const data = (await res.json()) as {
+        let data: {
+          telegramSent?: boolean;
+          needsConfig?: boolean;
+          error?: string;
+        } | null = null;
+        try {
+          data = (await res.json()) as {
             telegramSent?: boolean;
             needsConfig?: boolean;
+            error?: string;
           };
+        } catch {
+          data = null;
+        }
+
+        if (res.ok && data) {
           telegramSent = Boolean(data.telegramSent);
           needsConfig = Boolean(data.needsConfig);
         } else {
-          needsConfig = true;
+          telegramError = data?.error || `HTTP ${res.status}`;
         }
       } catch {
-        needsConfig = true;
+        telegramError = 'API serveriga ulanib bo‘lmadi.';
       }
 
-      setSubmittedState({ orderId, telegramSent, needsConfig });
+      setSubmittedState({ orderId, telegramSent, needsConfig, telegramError });
       setCustomerName('');
       setPhone('');
       setTelegramUsername('');
@@ -183,6 +196,19 @@ export function OrderForm({
               {t.orderForm.tgNoteBodyPrefix} <code className="font-mono">BOT_TOKEN</code>{' '}
               {t.orderForm.tgNoteBodyMiddle} <code className="font-mono">CHAT_ID</code>{' '}
               {t.orderForm.tgNoteBodySuffix}
+            </p>
+          </div>
+        )}
+
+        {submittedState.telegramError && !submittedState.telegramSent && (
+          <div className="mt-5 rounded-lg border border-rose-500/40 bg-rose-500/10 dark:bg-rose-950/25 p-4 text-left text-xs text-rose-800 dark:text-rose-200">
+            <p className="flex items-center gap-1.5 font-semibold text-rose-700 dark:text-rose-300">
+              <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t.orderForm.tgErrTitle}
+            </p>
+            <p className="mt-1.5 leading-relaxed">{t.orderForm.tgErrHint}</p>
+            <p className="mt-1 font-mono text-[11px] opacity-85">
+              {submittedState.telegramError}
             </p>
           </div>
         )}

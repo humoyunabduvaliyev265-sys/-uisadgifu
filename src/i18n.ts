@@ -89,6 +89,8 @@ export interface UiTranslations {
     tgNoteBodyPrefix: string;
     tgNoteBodyMiddle: string;
     tgNoteBodySuffix: string;
+    tgErrTitle: string;
+    tgErrHint: string;
     orderAnother: string;
     closeBtn: string;
     nameLabel: string;
@@ -259,6 +261,9 @@ export const TRANSLATIONS: Record<Language, UiTranslations> = {
         'Buyurtma ma’lumotlar bazasiga saqlandi, lekin Telegram bot bildirishnomalarini yoqish uchun server muhitida',
       tgNoteBodyMiddle: 'va',
       tgNoteBodySuffix: 'o‘zgaruvchilarini kiriting.',
+      tgErrTitle: 'Telegram botga xabar yuborishda xatolik yuz berdi',
+      tgErrHint:
+        'Buyurtma bazaga saqlandi. Telegramda botingizga /start bosilganini, BOT_TOKEN/CHAT_ID to‘g‘riligini va o‘zgaruvchi qo‘shilgach loyiha qayta deploy qilinganini tekshiring.',
       orderAnother: 'Yana buyurtma berish',
       closeBtn: 'Yopish',
       nameLabel: 'Ismingiz *',
@@ -506,6 +511,9 @@ export const TRANSLATIONS: Record<Language, UiTranslations> = {
         'Заказ сохранён в базе данных, но для уведомлений в Telegram задайте переменные окружения',
       tgNoteBodyMiddle: 'и',
       tgNoteBodySuffix: 'на сервере.',
+      tgErrTitle: 'Ошибка при отправке уведомления в Telegram',
+      tgErrHint:
+        'Заказ сохранён в базе. Проверьте, что вы нажали /start в боте, указали верные BOT_TOKEN/CHAT_ID и сделали повторный деплой после добавления переменных.',
       orderAnother: 'Отправить ещё заказ',
       closeBtn: 'Закрыть',
       nameLabel: 'Ваше имя *',
@@ -753,6 +761,9 @@ export const TRANSLATIONS: Record<Language, UiTranslations> = {
         'The order was saved to the database, but to enable Telegram notifications, configure',
       tgNoteBodyMiddle: 'and',
       tgNoteBodySuffix: 'in your server environment.',
+      tgErrTitle: 'Could not deliver notification to Telegram',
+      tgErrHint:
+        'Your order was saved. Make sure you pressed /start in your Telegram bot, verified BOT_TOKEN and CHAT_ID, and redeployed after setting environment variables.',
       orderAnother: 'Submit another order',
       closeBtn: 'Close',
       nameLabel: 'Your name *',
