@@ -1,8 +1,6 @@
-import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AuthGate } from './components/AuthGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
@@ -11,7 +9,7 @@ import { ServiceDetailModal } from './components/ServiceDetailModal';
 import { ServicesSection } from './components/ServicesSection';
 import { ShowcaseSections } from './components/ShowcaseSections';
 import { DEFAULT_PORTFOLIO, DEFAULT_REVIEWS, DEFAULT_SERVICES } from './data/catalog';
-import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { db, handleFirestoreError, OperationType } from './firebase';
 import {
   localizePortfolio,
   localizeReviews,
@@ -69,8 +67,6 @@ export default function App() {
     new URLSearchParams(window.location.search).get('autostart') === '1';
 
   const [showLoader, setShowLoader] = useState(!skipIntro);
-  const [user, setUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
 
   const [lang, setLang] = useState<Language>(readStoredLanguage);
   const [theme, setTheme] = useState<ThemeMode>(readStoredTheme);
@@ -99,14 +95,6 @@ export default function App() {
     const timer = window.setTimeout(() => setShowLoader(false), 600);
     return () => window.clearTimeout(timer);
   }, [skipIntro]);
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthReady(true);
-    });
-    return unsub;
-  }, []);
 
   const loadCatalogFromFirestore = useCallback(async () => {
     try {
@@ -231,33 +219,9 @@ export default function App() {
     setOrderModalOpen(true);
   };
 
-  if (!authReady) {
-    return (
-      <ErrorBoundary>
-        <div className="min-h-screen bg-[#f3f6fc] dark:bg-[#05070e]">
-          <PremiumLoader lang={lang} />
-        </div>
-      </ErrorBoundary>
-    );
-  }
-
-  if (!user) {
-    return (
-      <ErrorBoundary>
-        <AnimatePresence>{showLoader && <PremiumLoader lang={lang} />}</AnimatePresence>
-        <AuthGate
-          lang={lang}
-          theme={theme}
-          onChangeLang={setLang}
-          onToggleTheme={toggleTheme}
-        />
-      </ErrorBoundary>
-    );
-  }
-
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-[#f3f6fc] dark:bg-[#05070e] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      <div className="min-h-screen bg-[#f3f6fc] dark:bg-[#05070e] text-slate-900 dark:text-slate-100">
         <AnimatePresence>{showLoader && <PremiumLoader lang={lang} />}</AnimatePresence>
 
         <Navbar
@@ -265,9 +229,7 @@ export default function App() {
           theme={theme}
           onChangeLang={setLang}
           onToggleTheme={toggleTheme}
-          userEmail={user?.email}
           onOpenOrder={() => openOrderForService(undefined)}
-          onSignOut={() => signOut(auth)}
         />
 
         <main>

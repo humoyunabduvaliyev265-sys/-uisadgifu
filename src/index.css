@@ -13,7 +13,6 @@
     background-color: #f3f6fc;
     color: #0f172a;
     scroll-behavior: smooth;
-    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   html.dark {

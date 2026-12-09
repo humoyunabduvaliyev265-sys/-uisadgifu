@@ -1,4 +1,4 @@
-import { LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useState } from 'react';
 import { TRANSLATIONS } from '../i18n';
 import type { Language, ThemeMode } from '../types';
@@ -9,8 +9,6 @@ interface NavbarProps {
   onChangeLang: (lang: Language) => void;
   onToggleTheme: () => void;
   onOpenOrder: () => void;
-  onSignOut: () => void;
-  userEmail?: string | null;
 }
 
 export function Navbar({
@@ -19,8 +17,6 @@ export function Navbar({
   onChangeLang,
   onToggleTheme,
   onOpenOrder,
-  onSignOut,
-  userEmail,
 }: NavbarProps) {
   const t = TRANSLATIONS[lang];
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -114,17 +110,6 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onSignOut}
-            title={userEmail ? `${userEmail} — ${t.nav.signOut}` : t.nav.signOutFull}
-            aria-label={t.nav.signOutFull}
-            className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden md:inline">{t.nav.signOut}</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
             aria-expanded={mobileMenuOpen}
@@ -190,17 +175,6 @@ export function Navbar({
                 {link.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onSignOut();
-              }}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span>{t.nav.signOutFull}</span>
-            </button>
           </div>
 
           <button
